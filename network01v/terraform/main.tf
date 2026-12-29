@@ -12,6 +12,7 @@ resource "proxmox_download_file" "almalinux9" {
 
 resource "proxmox_virtual_environment_vm" "this" {
   name      = var.vm_name
+  vm_id     = var.vm_id
   node_name = var.node_name
   on_boot   = true
   started   = true

@@ -28,6 +28,16 @@ variable "vm_name" {
   default = "network01v"
 }
 
+variable "vm_id" {
+  description = "Proxmox VM ID, unique across the cluster. null lets Proxmox pick."
+  type        = number
+
+  validation {
+    condition     = var.vm_id == null ? true : var.vm_id >= 100 && var.vm_id <= 999999999
+    error_message = "vm_id must be between 100 and 999999999."
+  }
+}
+
 variable "cores" {
   type    = number
   default = 4
