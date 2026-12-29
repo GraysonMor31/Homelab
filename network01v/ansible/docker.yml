@@ -1,0 +1,67 @@
+---
+# Installs Docker Engine + Compose plugin and qemu-guest-agent on AlmaLinux 9.
+# Full OS update only when asked: -e os_upgrade=true
+- name: Prepare Docker host
+  hosts: network
+  become: true
+  vars:
+    os_upgrade: false
+
+  tasks:
+    - name: Wait for cloud-init to finish
+      ansible.builtin.command: cloud-init status --wait
+      register: cloud_init
+      changed_when: false
+      failed_when: cloud_init.rc not in [0, 2]
+
+    - name: Update all packages (only when requested)
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+        update_cache: true
+      when: os_upgrade | bool
+
+    - name: Import Docker's signing key and verify its fingerprint
+      ansible.builtin.rpm_key:
+        key: https://download.docker.com/linux/alma/gpg
+        fingerprint: "060A 61C5 1B55 8A7F 742B 77AA C52F EB6B 621E 9F35"
+        state: present
+
+    - name: Add Docker's AlmaLinux repository
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/alma/docker-ce.repo
+        dest: /etc/yum.repos.d/docker-ce.repo
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Install Docker and the guest agent
+      ansible.builtin.dnf:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+          - qemu-guest-agent
+        state: present
+
+    # qemu-guest-agent is not started here: it starts on its own once
+    # Terraform adds the agent device to the VM (see docs/03-ansible.md).
+    - name: Enable and start Docker
+      ansible.builtin.systemd_service:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Check Docker and Compose
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - docker --version
+        - docker compose version
+      register: versions
+      changed_when: false
+
+    - name: Show versions
+      ansible.builtin.debug:
+        msg: "{{ versions.results | map(attribute='stdout') | list }}"

@@ -22,3 +22,6 @@ crash.log
 *.pem
 *.key
 id_*
+
+# plan files saved without an extension
+tfplan

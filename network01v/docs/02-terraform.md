@@ -10,7 +10,7 @@ Expect `pve01p` and 192.168.10.111 on `vmbr0`.
 ## 2.2 Pick the image
     curl -s https://repo.almalinux.org/almalinux/9/cloud/x86_64/images/CHECKSUM
 
-    cd terraform/network01v
+    cd network01v/terraform
     cp terraform.tfvars.example terraform.tfvars
 
 Put the dated `GenericCloud` (not `ext4`, not `latest`) file name and its SHA256
