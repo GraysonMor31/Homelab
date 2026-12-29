@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars (gitignored) and fill in both values.
+image_url    = "https://repo.almalinux.org/almalinux/9/cloud/x86_64/images/AlmaLinux-9-GenericCloud-9.X-YYYYMMDD.x86_64.qcow2"
+image_sha256 = "paste-64-character-checksum"

@@ -2,3 +2,23 @@
 *.env
 ./env
 ../env
+
+# Terraform (state and tfvars can contain secrets)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+# .terraform.lock.hcl is intentionally committed
+
+# Ansible secrets
+.vault_pass
+*.retry
+
+# Keys and certificates
+*.pem
+*.key
+id_*
