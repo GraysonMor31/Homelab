@@ -1,0 +1,24 @@
+name: twingate
+
+services:
+  connector:
+    container_name: kgmt-ztna01d
+    image: twingate/connector:1
+    restart: unless-stopped
+    environment:
+      TWINGATE_NETWORK: ${TWINGATE_NETWORK:?set in .env}
+      TWINGATE_ACCESS_TOKEN: ${TWINGATE_ACCESS_TOKEN:?set in .env}
+      TWINGATE_REFRESH_TOKEN: ${TWINGATE_REFRESH_TOKEN:?set in .env}
+      TWINGATE_DNS: "192.168.10.222"
+      TWINGATE_LOG_ANALYTICS: "v3"
+      TWINGATE_LOG_LEVEL: "3"
+      TWINGATE_LABEL_HOSTNAME: network01v
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "udp://192.168.10.113:514"
+        syslog-format: "rfc5424"
+        syslog-facility: daemon
+        tag: kgmt-ztna01d
+    sysctls:
+      net.ipv4.ping_group_range: "0 2147483647"

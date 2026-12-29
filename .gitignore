@@ -1,5 +1,6 @@
 .env
 *.env
+.env.example
 ./env
 ../env
 
@@ -25,3 +26,7 @@ id_*
 
 # plan files saved without an extension
 tfplan
+
+# install media and generated answer files
+*.iso
+build/

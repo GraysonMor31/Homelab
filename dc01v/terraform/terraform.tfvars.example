@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (gitignored)
+vm_id       = 222
+windows_iso = "local:iso/WinServer25.iso"
+installed   = false

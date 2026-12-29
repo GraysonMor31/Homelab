@@ -1,0 +1,28 @@
+# First-logon setup for dc01v. Log: C:\Windows\Temp\setup.log
+$ErrorActionPreference = 'Stop'
+Start-Transcript -Path C:\Windows\Temp\setup.log
+
+# VirtIO drivers and QEMU guest agent
+Start-Process "$PSScriptRoot\virtio-win-guest-tools.exe" -ArgumentList '/install', '/quiet', '/norestart' -Wait
+
+# Static network. DNS changes to the DC itself at promotion.
+$deadline = (Get-Date).AddMinutes(3)
+do {
+    Start-Sleep -Seconds 5
+    $nic = Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | Select-Object -First 1
+} until ($nic -or (Get-Date) -gt $deadline)
+New-NetIPAddress -InterfaceIndex $nic.ifIndex -IPAddress 192.168.10.222 -PrefixLength 24 -DefaultGateway 192.168.10.1
+Set-DnsClientServerAddress -InterfaceIndex $nic.ifIndex -ServerAddresses 1.1.1.1
+
+# OpenSSH for Ansible, key login
+Set-Service sshd -StartupType Automatic
+Start-Service sshd
+$keys = 'C:\ProgramData\ssh\administrators_authorized_keys'
+Set-Content -Path $keys -Value '@@SSH_PUBLIC_KEY@@' -Encoding ascii
+icacls $keys /inheritance:r /grant 'Administrators:F' /grant 'SYSTEM:F'
+New-ItemProperty -Path HKLM:\SOFTWARE\OpenSSH -Name DefaultShell -PropertyType String -Force `
+    -Value C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+# Servers and Personal VLANs only
+Set-NetFirewallRule -Name OpenSSH-Server-In-TCP -Profile Any -RemoteAddress 192.168.10.0/24, 192.168.30.0/24
+
+Stop-Transcript

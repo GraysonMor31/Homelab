@@ -1,4 +1,4 @@
-# Step 3: Docker on network01v
+ # Step 3: Docker on network01v
 
 Run in WSL from `network01v/ansible`, with the Ansible key in ssh-agent.
 There is no `ansible.cfg` on purpose: Ansible ignores one in a world-writable

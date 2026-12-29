@@ -1,0 +1,23 @@
+name: npm
+
+services:
+  app:
+    image: jc21/nginx-proxy-manager:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "81:81" # admin UI
+      - "443:443"
+    volumes:
+      - data:/data
+      - letsencrypt:/etc/letsencrypt
+    networks:
+      - proxy
+
+volumes:
+  data:
+  letsencrypt:
+
+networks:
+  proxy:
+    external: true
