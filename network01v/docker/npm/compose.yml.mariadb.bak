@@ -1,0 +1,47 @@
+services:
+  app:
+    networks: [default, proxy]
+    image: 'jc21/nginx-proxy-manager:2.17.1'
+    restart: unless-stopped
+    ports:
+      # These ports are in format <host-port>:<container-port>
+      - '80:80' # Public HTTP Port
+      - '443:443' # Public HTTPS Port
+      - '81:81' # Admin Web Port
+      # Add any other Stream port you want to expose
+      # - '21:21' # FTP
+    environment:
+      TZ: "America/Denver"
+      # Mysql/Maria connection parameters:
+      DB_MYSQL_HOST: ${DB_MYSQL_HOST:?set in .env}
+      DB_MYSQL_PORT: ${DB_MYSQL_PORT:?set in .env}
+      DB_MYSQL_USER:  ${DB_MYSQL_USER:?set in .env}
+      DB_MYSQL_PASSWORD: ${DB_MYSQL_PASSWORD:?set in .env}
+      DB_MYSQL_NAME: ${DB_MYSQL_NAME:?set in .env}
+      # Optional SSL (see section below)
+      # DB_MYSQL_SSL: 'true'
+      # DB_MYSQL_SSL_REJECT_UNAUTHORIZED: 'true'
+      # DB_MYSQL_SSL_VERIFY_IDENTITY: 'true'
+      # Uncomment this if IPv6 is not enabled on your host
+      DISABLE_IPV6: 'true'
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+    depends_on:
+      - db
+
+  db:
+    image: 'linuxserver/mariadb'
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?set in .env}
+      MYSQL_USER: ${MYSQL_USER:?set in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set in .env}
+      TZ: 'America/Denver'
+    volumes:
+      - ./mariadb:/config
+
+networks:
+  proxy:
+    external: true

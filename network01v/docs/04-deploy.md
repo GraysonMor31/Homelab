@@ -23,7 +23,7 @@ No `.env` file (other than `.env.example`) may be listed.
 The first NetBox start runs database migrations and can take several minutes.
 
 ## 4.3 Create the NetBox admin
-    ssh -t ansible@192.168.10.112 'cd /opt/stacks/netbox && sudo docker compose exec netbox /opt/netbox/netbox/manage.py createsuperuser'
+    ssh -t ansible@192.168.10.112 'sudo docker compose --project-directory /opt/stacks/netbox -f /opt/stacks/netbox/compose.yml exec netbox /opt/netbox/netbox/manage.py createsuperuser'
 
 ## 4.4 Check
 - Twingate: the connector shows online in the Admin Console.
